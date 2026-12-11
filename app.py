@@ -15,7 +15,7 @@ import fuzzy_beasiswa as fz
 
 st.set_page_config(page_title="Fuzzy Seleksi Beasiswa UKT", layout="wide")
 st.title("Seleksi Beasiswa UKT dengan Fuzzy Sugeno")
-st.caption("Sistem Pendukung Keputusan Kelayakan Beasiswa UKT (Tugas Besar Kecerdasan Buatan - Kelompok 14)")
+st.caption("Sistem Pendukung Keputusan Kelayakan Beasiswa UKT")
 
 TEMPLATE_DF = pd.DataFrame(
     [
