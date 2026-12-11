@@ -1,5 +1,7 @@
 # Sistem Seleksi Beasiswa UKT Berbasis Fuzzy Logic (Sugeno Orde-0)
 
+> **Demo Web Interaktif (Streamlit):** https://fuzzy-sugeno-beasiswa-vpz4setdssxcaheer2utvq.streamlit.app/
+
 ## Latar Belakang & Urgensi (Use Case)
 Dalam proses seleksi penerima beasiswa UKT dengan kuota terbatas (memilih **10 penerima terbaik dari 50 pendaftar**), keputusan sering kali sulit ditentukan secara adil jika hanya menggunakan aturan kaku (*crisp threshold*), misalnya *"IPK minimal 3,50 dan penghasilan maksimal 2 juta"*. Aturan hitam-putih seperti ini berisiko menggugurkan mahasiswa dengan penghasilan keluarga sangat rendah hanya karena selisih IPK tipis, atau sebaliknya meloloskan kandidat yang secara ekonomi sebenarnya lebih mampu.
 
@@ -75,6 +77,10 @@ python fuzzy_beasiswa.py
 Program akan menampilkan 10 kandidat terbaik di terminal serta menyimpan hasil ke `peringkat.xlsx` dan grafik keanggotaan ke `grafik_fungsi_keanggotaan.png`.
 
 ### 3. Menjalankan Antarmuka Web Streamlit
+Dapat diakses langsung secara online melalui:
+https://fuzzy-sugeno-beasiswa-vpz4setdssxcaheer2utvq.streamlit.app/
+
+Atau jalankan secara lokal:
 ```bash
 streamlit run app.py
 ```
