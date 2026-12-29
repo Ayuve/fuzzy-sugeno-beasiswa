@@ -21,9 +21,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "BeasiswaUKT — Sistem Seleksi Beasiswa UKT (Fuzzy Sugeno Orde-0)",
+  title: "ScholarRank — Fair Scholarship, Brighter Future",
   description:
-    "Sistem Pendukung Keputusan Seleksi Beasiswa UKT menggunakan metode Fuzzy Sugeno Orde-0 berdasarkan IPK dan penghasilan orang tua.",
+    "Sistem seleksi beasiswa UKT dengan Fuzzy Sugeno Orde-0 berdasarkan IPK dan penghasilan orang tua.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

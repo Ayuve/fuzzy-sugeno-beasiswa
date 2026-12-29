@@ -45,7 +45,7 @@ export default function BeasiswaAppShell() {
               ///
             </span>
             <span className="text-base font-bold tracking-tight text-[#f8f5ef]">
-              BeasiswaUKT
+              ScholarRank
             </span>
           </button>
 

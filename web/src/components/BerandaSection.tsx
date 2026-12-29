@@ -32,10 +32,10 @@ export default function BerandaSection({
               FUZZY SUGENO ORDE-0
             </p>
             <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#f8f5ef] sm:text-5xl lg:text-[54px]">
-              Beasiswa yang Tepat Sasaran
+              Fair Scholarship, Brighter Future
             </h1>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-[#a8b3c7]">
-              Bantu tim seleksi menyusun peringkat penerima beasiswa UKT dari IPK dan penghasilan orang tua.
+              Sistem seleksi beasiswa UKT dengan Fuzzy Sugeno.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
