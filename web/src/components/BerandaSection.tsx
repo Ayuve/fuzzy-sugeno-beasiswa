@@ -23,19 +23,19 @@ const CONTOH_KASUS: Record<"M37" | "M48", ContohKasus> = {
     id: "M37",
     ipk: 3.22,
     penghasilan: 1.7,
-    batasKaku: "Tidak Lolos (gugur di cut-off >= 3,50)",
-    hasilFuzzy: "Skor 80,0000 (Lolos Peringkat #8)",
+    batasKaku: "Gugur (kurang 0,28 dari syarat IPK >= 3,50)",
+    hasilFuzzy: "Skor 80,0000 · Lolos Peringkat #8",
     keterangan:
-      "Meski IPK kategori Sedang, penghasilan keluarga rendah (1,7 jt/bln) membuat M37 tetap terakomodasi secara adil.",
+      "IPK M37 memang tergolong sedang, tetapi penghasilan orang tuanya sangat rendah (Rp 1,7 juta/bulan), sehingga tetap diprioritaskan.",
   },
   M48: {
     id: "M48",
     ipk: 3.99,
     penghasilan: 11.6,
-    batasKaku: "Lolos Akademik (IPK tertinggi)",
-    hasilFuzzy: "Skor 46,9424 (Tidak Masuk Top 10)",
+    batasKaku: "Lolos (IPK tertinggi di data pendaftar)",
+    hasilFuzzy: "Skor 46,9424 · Tidak Masuk Top 10",
     keterangan:
-      "Penghasilan keluarga tergolong mampu (11,6 jt/bln), sehingga kuota beasiswa diprioritaskan bagi yang lebih membutuhkan.",
+      "Meskipun IPK hampir sempurna, keluarganya tergolong mampu (Rp 11,6 juta/bulan), sehingga kuota diberikan kepada yang lebih membutuhkan.",
   },
 };
 
@@ -67,7 +67,7 @@ function HeroComparisonCurve({ activeId }: { activeId: "M37" | "M48" }) {
   const cutX = mapX(3.5);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Kurva Komparasi IPK Fuzzy vs Cut-Off Kaku">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Perbandingan Penilaian IPK Fuzzy dan Aturan Kaku">
       {[0, 0.5, 1].map((yv) => (
         <g key={yv}>
           <line
@@ -121,7 +121,7 @@ function HeroComparisonCurve({ activeId }: { activeId: "M37" | "M48" }) {
         strokeDasharray="4 4"
       />
       <text x={cutX + 4} y={padT + 10} fontSize="8.5" fill="#e07a67" className="font-mono">
-        Cut-off 3.50
+        Syarat kaku 3.50
       </text>
 
       {CATS.map((cat) => {
@@ -180,7 +180,7 @@ function HeroComparisonCurve({ activeId }: { activeId: "M37" | "M48" }) {
       })}
 
       <text x={padL + cw / 2} y={H - 6} textAnchor="middle" fontSize="10" fill="#8e9bb0">
-        IPK Mahasiswa [2.50 – 4.00]
+        Nilai IPK Mahasiswa (2.50 – 4.00)
       </text>
     </svg>
   );
@@ -201,7 +201,7 @@ export default function BerandaSection({
 
   return (
     <div className="space-y-20">
-      {/* Hero Banner matching updated layout */}
+      {/* Hero Banner */}
       <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0e1626] px-6 py-10 sm:px-10 sm:py-14">
         <div
           className="pointer-events-none absolute -left-20 -top-24 h-80 w-80 rounded-full opacity-20 blur-3xl"
@@ -212,7 +212,7 @@ export default function BerandaSection({
           {/* Left Hero Copy */}
           <div className="lg:col-span-6">
             <span className="inline-block rounded-full border border-[#e4b472]/30 bg-[#e4b472]/10 px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#e4b472]">
-              SISTEM PENDUKUNG KEPUTUSAN · FUZZY SUGENO ORDE-0
+              SISTEM SELEKSI BEASISWA · FUZZY SUGENO ORDE-0
             </span>
 
             <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.06] tracking-tight text-[#f8f5ef] sm:text-5xl lg:text-[52px]">
@@ -220,9 +220,9 @@ export default function BerandaSection({
             </h1>
 
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#a8b3c7]">
-              Sistem seleksi beasiswa UKT dengan Fuzzy Sugeno Orde-0 yang mengintegrasikan derajat
-              keanggotaan IPK dan penghasilan orang tua guna meminimalkan bias ambang batas kaku
-              serta menghasilkan skor kelayakan yang akuntabel.
+              Membantu panitia menyusun peringkat penerima beasiswa UKT secara adil dari nilai IPK
+              dan penghasilan orang tua, tanpa langsung menggugurkan mahasiswa hanya karena selisih
+              angka yang tipis.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -243,22 +243,22 @@ export default function BerandaSection({
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-[#94a1b8]">
-              <span>• 9 Aturan Inferensi</span>
-              <span>• Objektif &amp; Transparan</span>
-              <span>• Tanpa Batas Kaku</span>
+              <span>• 9 Aturan Penilaian</span>
+              <span>• Adil &amp; Terukur</span>
+              <span>• Bisa Dicek Alasannya</span>
             </div>
           </div>
 
-          {/* Right Hero Card: Komparasi Nilai Fuzzy vs Konvensional (data asli beasiswa_ukt.xlsx) */}
+          {/* Right Hero Card: Komparasi Nilai Fuzzy vs Konvensional */}
           <div className="lg:col-span-6">
             <div className="rounded-xl border border-white/10 bg-[#131d30] p-5 shadow-2xl">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-bold text-[#f8f5ef]">
-                    Komparasi Nilai: Fuzzy vs. Konvensional
+                    Perbandingan: Fuzzy vs. Aturan Kaku
                   </h2>
                   <p className="mt-0.5 text-[11px] text-[#8e9bb0]">
-                    Fungsi Keanggotaan IPK (Bahu Kiri, Segitiga &amp; Bahu Kanan)
+                    Contoh nyata dari 50 pendaftar asli (beasiswa_ukt.xlsx)
                   </p>
                 </div>
 
@@ -292,23 +292,22 @@ export default function BerandaSection({
                 <HeroComparisonCurve activeId={contohId} />
               </div>
 
-              {/* Callout Kasus Nyata dari beasiswa_ukt.xlsx */}
               <div className="mt-3 rounded-lg border border-white/10 bg-[#0d1523] p-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
                   <span className="font-bold text-[#f8f5ef]">
-                    Kasus Dataset: {kasus.id} (IPK {kasus.ipk.toFixed(2)})
+                    Kandidat {kasus.id} (IPK {kasus.ipk.toFixed(2)})
                   </span>
                   <span className="font-mono text-[11px] text-[#e4b472]">
-                    Penghasilan {kasus.penghasilan} jt/bln
+                    Penghasilan Rp {kasus.penghasilan} jt/bln
                   </span>
                 </div>
                 <div className="mt-2.5 space-y-1 text-[11.5px] leading-relaxed text-[#a8b3c7]">
                   <div>
-                    <span className="text-[#e07a67]">• Batas Kaku (Cut-off &ge; 3,50):</span>{" "}
+                    <span className="text-[#e07a67]">• Jika pakai aturan kaku:</span>{" "}
                     <strong className="text-[#dce3ee]">{kasus.batasKaku}</strong>
                   </div>
                   <div>
-                    <span className="text-[#5ec2a6]">• Fuzzy Sugeno Asli:</span>{" "}
+                    <span className="text-[#5ec2a6]">• Dengan Fuzzy Sugeno:</span>{" "}
                     <strong className="text-[#e4b472]">{kasus.hasilFuzzy}</strong>
                   </div>
                   <div className="pt-0.5 text-[#8e9bb0]">• {kasus.keterangan}</div>
@@ -326,47 +325,47 @@ export default function BerandaSection({
             Mengapa Menggunakan Logika Fuzzy?
           </h2>
           <p className="mt-2 text-xs text-[#94a1b8] sm:text-sm">
-            Menghilangkan bias biner &lsquo;ya/tidak&rsquo; pada kondisi perbatasan.
+            Agar penilaian tidak kaku hitam-putih dan tetap adil bagi mahasiswa yang benar-benar membutuhkan.
           </p>
         </div>
 
         <div className="grid gap-5 md:grid-cols-3">
           <div className="rounded-xl border border-white/10 bg-[#121c2d] p-6">
             <span className="inline-block rounded border border-[#e4b472]/30 bg-[#e4b472]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e4b472]">
-              Kasus Perbatasan
+              Adil di Batas Nilai
             </span>
             <h3 className="mt-3 text-base font-bold text-[#f8f5ef]">
-              Akomodasi Kasus Perbatasan
+              Tidak Kaku pada Selisih Angka Tipis
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Kandidat seperti M37 (IPK 3,22) tidak otomatis gugur di ambang kaku 3,50 jika
-              penghasilan orang tua sangat rendah (1,7 jt/bulan).
+              Jika memakai syarat kaku IPK minimal 3,50, mahasiswa seperti M37 (IPK 3,22) langsung gugur.
+              Dengan Fuzzy, ia tetap lolos di Peringkat #8 karena penghasilan orang tuanya sangat rendah (Rp 1,7 juta/bulan).
             </p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#121c2d] p-6">
             <span className="inline-block rounded border border-[#e4b472]/30 bg-[#e4b472]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e4b472]">
-              Dua Variabel
+              Dua Kriteria
             </span>
             <h3 className="mt-3 text-base font-bold text-[#f8f5ef]">
-              Keseimbangan Dua Kriteria
+              Menimbang Akademik &amp; Ekonomi Sekaligus
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Menimbang secara proporsional antara prestasi akademik (IPK) dan kondisi ekonomi keluarga
-              (penghasilan orang tua per bulan).
+              Keputusan tidak hanya melihat IPK tinggi atau penghasilan kecil saja, melainkan
+              menggabungkan keduanya secara seimbang agar beasiswa tepat sasaran.
             </p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-[#121c2d] p-6">
             <span className="inline-block rounded border border-[#e4b472]/30 bg-[#e4b472]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e4b472]">
-              Explainable
+              Mudah Dicek
             </span>
             <h3 className="mt-3 text-base font-bold text-[#f8f5ef]">
-              Transparansi &amp; Auditabilitas
+              Alasan Skor Bisa Dijelaskan
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Setiap skor didasarkan pada 9 aturan eksplisit IF–THEN dan rata-rata terbobot
-              (Weighted Average) hingga 4 desimal.
+              Setiap skor punya rincian hitungannya (dari 9 aturan penilaian yang jelas hingga rata-rata
+              terbobot 4 desimal), bukan angka tebakan yang muncul tiba-tiba.
             </p>
           </div>
         </div>
@@ -382,7 +381,7 @@ export default function BerandaSection({
             Tahapan Perhitungan Fuzzy Sugeno Orde-0
           </h2>
           <p className="mt-2 text-xs text-[#94a1b8] sm:text-sm">
-            Alur manual tanpa library fuzzy eksternal dari data masukan hingga skor kelayakan akhir.
+            Tiga langkah sederhana bagaimana angka IPK dan penghasilan diubah menjadi skor kelayakan (skala 10–95).
           </p>
         </div>
 
@@ -391,10 +390,12 @@ export default function BerandaSection({
             <span className="inline-block rounded bg-[#e4b472]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#e4b472]">
               01
             </span>
-            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">Fuzzifikasi</h3>
+            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">
+              Nilai Jadi Kategori (Fuzzifikasi)
+            </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Konversi nilai tegas (IPK dan penghasilan orang tua) menjadi derajat keanggotaan pada
-              rentang [0, 1] untuk himpunan Rendah, Sedang, dan Tinggi.
+              Angka IPK dan penghasilan orang tua diterjemahkan ke tingkat kedekatan (skala 0 sampai 1)
+              pada tiga kelompok: <strong>Rendah</strong>, <strong>Sedang</strong>, dan <strong>Tinggi</strong>.
             </p>
           </div>
 
@@ -402,11 +403,13 @@ export default function BerandaSection({
             <span className="inline-block rounded bg-[#e4b472]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#e4b472]">
               02
             </span>
-            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">Inferensi Aturan</h3>
+            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">
+              Cocokkan Aturan (Inferensi)
+            </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Evaluasi 9 aturan implikasi IF–THEN menggunakan operator{" "}
-              <span className="font-mono text-[#dce3ee]">AND = min(&mu; IPK, &mu; Penghasilan)</span>{" "}
-              untuk menentukan kekuatan (&alpha;) tiap aturan aktif.
+              Sistem mengecek 9 aturan <strong>IF–THEN</strong> dengan mengambil nilai terkecil
+              (<span className="font-mono text-[#dce3ee]">min</span>) dari pasangan kategori IPK dan
+              penghasilan yang sesuai.
             </p>
           </div>
 
@@ -414,17 +417,19 @@ export default function BerandaSection({
             <span className="inline-block rounded bg-[#e4b472]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#e4b472]">
               03
             </span>
-            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">Defuzzifikasi</h3>
+            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">
+              Hitung Skor Akhir (Defuzzifikasi)
+            </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Perhitungan rata-rata terbobot{" "}
-              <span className="font-mono text-[#dce3ee]">&Sigma;(&alpha;ᵢ &middot; zᵢ) / &Sigma;&alpha;ᵢ</span>{" "}
-              pada nilai singleton z (10–95) menghasilkan skor kelayakan akhir.
+              Semua aturan yang cocok digabungkan dengan rata-rata terbobot (
+              <span className="font-mono text-[#dce3ee]">&Sigma;(&alpha;ᵢ &middot; zᵢ) / &Sigma;&alpha;ᵢ</span>
+              ) menjadi satu skor akhir 4 desimal untuk menentukan peringkat.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Shortcut ke Fitur Utama & Empat Langkah Seleksi */}
+      {/* Shortcut ke Fitur Utama */}
       <section className="space-y-8">
         <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#f8f5ef]">
           Mulai dari sini
@@ -439,7 +444,7 @@ export default function BerandaSection({
               Peringkat Terbaik
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Lihat 10 kandidat terpilih dari 50 data atau unggah data sendiri, lengkap dengan aturan tie-breaker.
+              Lihat 10 penerima terpilih dari 50 data bawaan atau unggah file data baru.
             </p>
           </button>
 
@@ -452,7 +457,7 @@ export default function BerandaSection({
               Hitung Satu Kandidat
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Masukkan IPK dan penghasilan untuk melihat trace fuzzifikasi, aturan aktif, dan skor akhir.
+              Coba masukkan IPK dan penghasilan untuk melihat langkah hitung dan skornya secara langsung.
             </p>
           </button>
 
@@ -465,7 +470,7 @@ export default function BerandaSection({
               Desain Sistem
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Periksa 3 grafik fungsi keanggotaan, matriks 9 rule, dan dasar statistik kuartil data.
+              Lihat 3 grafik batas nilai (IPK, penghasilan, skor) serta daftar lengkap 9 aturannya.
             </p>
           </button>
         </div>

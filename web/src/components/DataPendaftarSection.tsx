@@ -451,7 +451,9 @@ export default function DataPendaftarSection({
           {/* Fuzzification & Rule Aktif Tables */}
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-[#121c2d] p-6">
-              <h3 className="text-sm font-bold text-[#f8f5ef]">Fuzzification</h3>
+              <h3 className="text-sm font-bold text-[#f8f5ef]">
+                Fuzzification (Kedekatan ke Kategori 0–1)
+              </h3>
               <div className="mt-3 overflow-x-auto rounded-lg border border-white/10">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#162136] text-[11px] uppercase text-[#e4b472]">
@@ -479,7 +481,9 @@ export default function DataPendaftarSection({
             </div>
 
             <div className="rounded-xl border border-white/10 bg-[#121c2d] p-6">
-              <h3 className="text-sm font-bold text-[#f8f5ef]">Rule Aktif (Inferensi)</h3>
+              <h3 className="text-sm font-bold text-[#f8f5ef]">
+                Rule Aktif (Aturan yang Dipakai Menghitung Skor)
+              </h3>
               <div className="mt-3 overflow-x-auto rounded-lg border border-white/10">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#162136] text-[11px] uppercase text-[#e4b472]">
