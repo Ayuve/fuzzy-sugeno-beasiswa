@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { PARAM_IPK, hitungKeanggotaan, type KategoriFuzzy } from "@/lib/fuzzySugeno";
 
 interface Props {
   onGoPeringkat: () => void;
@@ -8,11 +9,191 @@ interface Props {
   onGoDesain: () => void;
 }
 
+interface ContohKasus {
+  id: string;
+  ipk: number;
+  penghasilan: number;
+  batasKaku: string;
+  hasilFuzzy: string;
+  keterangan: string;
+}
+
+const CONTOH_KASUS: Record<"M37" | "M48", ContohKasus> = {
+  M37: {
+    id: "M37",
+    ipk: 3.22,
+    penghasilan: 1.7,
+    batasKaku: "Tidak Lolos (gugur di cut-off >= 3,50)",
+    hasilFuzzy: "Skor 80,0000 (Lolos Peringkat #8)",
+    keterangan:
+      "Meski IPK kategori Sedang, penghasilan keluarga rendah (1,7 jt/bln) membuat M37 tetap terakomodasi secara adil.",
+  },
+  M48: {
+    id: "M48",
+    ipk: 3.99,
+    penghasilan: 11.6,
+    batasKaku: "Lolos Akademik (IPK tertinggi)",
+    hasilFuzzy: "Skor 46,9424 (Tidak Masuk Top 10)",
+    keterangan:
+      "Penghasilan keluarga tergolong mampu (11,6 jt/bln), sehingga kuota beasiswa diprioritaskan bagi yang lebih membutuhkan.",
+  },
+};
+
+const CATS: KategoriFuzzy[] = ["Rendah", "Sedang", "Tinggi"];
+const COLORS: Record<KategoriFuzzy, string> = {
+  Rendah: "#5ec2a6",
+  Sedang: "#e4b472",
+  Tinggi: "#6ca0dc",
+};
+
+function HeroComparisonCurve({ activeId }: { activeId: "M37" | "M48" }) {
+  const kasus = CONTOH_KASUS[activeId];
+  const W = 460;
+  const H = 205;
+  const padL = 38;
+  const padR = 16;
+  const padT = 24;
+  const padB = 34;
+  const cw = W - padL - padR;
+  const ch = H - padT - padB;
+  const xMin = 2.5;
+  const xMax = 4.0;
+
+  const mapX = (x: number) => padL + ((x - xMin) / (xMax - xMin)) * cw;
+  const mapY = (y: number) => padT + (1 - y) * ch;
+
+  const mus = hitungKeanggotaan(kasus.ipk, PARAM_IPK);
+  const mx = mapX(kasus.ipk);
+  const cutX = mapX(3.5);
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Kurva Komparasi IPK Fuzzy vs Cut-Off Kaku">
+      {[0, 0.5, 1].map((yv) => (
+        <g key={yv}>
+          <line
+            x1={padL}
+            y1={mapY(yv)}
+            x2={W - padR}
+            y2={mapY(yv)}
+            stroke="rgba(255,255,255,0.08)"
+            strokeDasharray="3 3"
+          />
+          <text
+            x={padL - 7}
+            y={mapY(yv) + 3.5}
+            textAnchor="end"
+            fontSize="9.5"
+            fill="#7e8ba3"
+            className="font-mono"
+          >
+            {yv.toFixed(1)}
+          </text>
+        </g>
+      ))}
+
+      {[2.5, 3.0, 3.5, 4.0].map((xv) => (
+        <g key={xv}>
+          <line x1={mapX(xv)} y1={padT} x2={mapX(xv)} y2={H - padB} stroke="rgba(255,255,255,0.05)" />
+          <text
+            x={mapX(xv)}
+            y={H - padB + 14}
+            textAnchor="middle"
+            fontSize="9.5"
+            fill="#7e8ba3"
+            className="font-mono"
+          >
+            {xv.toFixed(1)}
+          </text>
+        </g>
+      ))}
+
+      <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke="rgba(255,255,255,0.2)" />
+      <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke="rgba(255,255,255,0.2)" />
+
+      {/* Crisp cut-off line IPK = 3.50 */}
+      <line
+        x1={cutX}
+        y1={padT}
+        x2={cutX}
+        y2={H - padB}
+        stroke="rgba(224,122,103,0.45)"
+        strokeWidth={1.3}
+        strokeDasharray="4 4"
+      />
+      <text x={cutX + 4} y={padT + 10} fontSize="8.5" fill="#e07a67" className="font-mono">
+        Cut-off 3.50
+      </text>
+
+      {CATS.map((cat) => {
+        const pts: string[] = [];
+        for (let i = 0; i <= 140; i++) {
+          const x = xMin + (i / 140) * (xMax - xMin);
+          const mu = hitungKeanggotaan(x, PARAM_IPK)[cat];
+          pts.push(`${mapX(x).toFixed(1)},${mapY(mu).toFixed(1)}`);
+        }
+        return (
+          <polyline
+            key={cat}
+            fill="none"
+            stroke={COLORS[cat]}
+            strokeWidth={2.3}
+            points={pts.join(" ")}
+          />
+        );
+      })}
+
+      {/* Marker kandidat aktif */}
+      <line
+        x1={mx}
+        y1={padT}
+        x2={mx}
+        y2={H - padB}
+        stroke="#f8f5ef"
+        strokeWidth={1.6}
+        strokeDasharray="3 3"
+      />
+      {CATS.map((cat) =>
+        mus[cat] > 0 ? (
+          <circle
+            key={cat}
+            cx={mx}
+            cy={mapY(mus[cat])}
+            r={4}
+            fill={COLORS[cat]}
+            stroke="#0e1626"
+            strokeWidth={1.5}
+          />
+        ) : null
+      )}
+
+      {/* Legend */}
+      {CATS.map((cat, idx) => {
+        const lx = W - padR - 178 + idx * 58;
+        return (
+          <g key={cat}>
+            <line x1={lx} y1={padT - 12} x2={lx + 11} y2={padT - 12} stroke={COLORS[cat]} strokeWidth={2.3} />
+            <text x={lx + 15} y={padT - 8.5} fontSize="9.5" fill="#cbd5e1" fontWeight={600}>
+              {cat}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x={padL + cw / 2} y={H - 6} textAnchor="middle" fontSize="10" fill="#8e9bb0">
+        IPK Mahasiswa [2.50 – 4.00]
+      </text>
+    </svg>
+  );
+}
+
 export default function BerandaSection({
   onGoPeringkat,
   onGoHitung,
   onGoDesain,
 }: Props) {
+  const [contohId, setContohId] = useState<"M37" | "M48">("M37");
+  const kasus = CONTOH_KASUS[contohId];
+
   const scrollCaraKerja = () => {
     const el = document.getElementById("cara-kerja");
     if (el) el.scrollIntoView({ behavior: "smooth" });
@@ -20,54 +201,230 @@ export default function BerandaSection({
 
   return (
     <div className="space-y-20">
-      {/* Hero Banner matching PDF Page 1 */}
-      <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#10192b] px-7 py-12 sm:px-12 sm:py-16">
+      {/* Hero Banner matching updated layout */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0e1626] px-6 py-10 sm:px-10 sm:py-14">
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full opacity-25 blur-3xl"
+          className="pointer-events-none absolute -left-20 -top-24 h-80 w-80 rounded-full opacity-20 blur-3xl"
           style={{ background: "radial-gradient(circle, #c88c42 0%, transparent 70%)" }}
         />
+
         <div className="relative z-10 grid items-center gap-10 lg:grid-cols-12">
+          {/* Left Hero Copy */}
           <div className="lg:col-span-6">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#e4b472]">
-              FUZZY SUGENO ORDE-0
-            </p>
-            <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#f8f5ef] sm:text-5xl lg:text-[54px]">
+            <span className="inline-block rounded-full border border-[#e4b472]/30 bg-[#e4b472]/10 px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#e4b472]">
+              SISTEM PENDUKUNG KEPUTUSAN · FUZZY SUGENO ORDE-0
+            </span>
+
+            <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.06] tracking-tight text-[#f8f5ef] sm:text-5xl lg:text-[52px]">
               Fair Scholarship, Brighter Future
             </h1>
-            <p className="mt-5 max-w-md text-sm leading-relaxed text-[#a8b3c7]">
-              Sistem seleksi beasiswa UKT dengan Fuzzy Sugeno.
+
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#a8b3c7]">
+              Sistem seleksi beasiswa UKT dengan Fuzzy Sugeno Orde-0 yang mengintegrasikan derajat
+              keanggotaan IPK dan penghasilan orang tua guna meminimalkan bias ambang batas kaku
+              serta menghasilkan skor kelayakan yang akuntabel.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onGoPeringkat}
-                className="rounded-md bg-[#e4b472] px-5 py-2.5 text-xs font-bold text-[#0e1522] transition hover:bg-[#ecc287]"
-              >
-                Mulai Seleksi
-              </button>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={scrollCaraKerja}
-                className="rounded-md border border-[#e4b472]/50 bg-transparent px-5 py-2.5 text-xs font-semibold text-[#e4b472] transition hover:bg-[#e4b472]/10"
+                className="rounded-lg bg-[#e4b472] px-5 py-2.5 text-xs font-bold text-[#0e1522] transition hover:bg-[#ecc287]"
               >
-                Lihat Cara Kerja
+                Pelajari Cara Kerja ↓
               </button>
+              <button
+                type="button"
+                onClick={onGoHitung}
+                className="rounded-lg border border-white/20 bg-[#152035] px-5 py-2.5 text-xs font-semibold text-[#f8f5ef] transition hover:border-[#e4b472]/60"
+              >
+                Simulasi Skor
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-[#94a1b8]">
+              <span>• 9 Aturan Inferensi</span>
+              <span>• Objektif &amp; Transparan</span>
+              <span>• Tanpa Batas Kaku</span>
             </div>
           </div>
 
+          {/* Right Hero Card: Komparasi Nilai Fuzzy vs Konvensional (data asli beasiswa_ukt.xlsx) */}
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-[#152035] shadow-2xl">
-              <img
-                src="/images/campus_hero.jpg"
-                alt="Suasana kampus pada senja hari"
-                className="h-64 w-full object-cover object-center sm:h-80"
-              />
+            <div className="rounded-xl border border-white/10 bg-[#131d30] p-5 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-[#f8f5ef]">
+                    Komparasi Nilai: Fuzzy vs. Konvensional
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-[#8e9bb0]">
+                    Fungsi Keanggotaan IPK (Bahu Kiri, Segitiga &amp; Bahu Kanan)
+                  </p>
+                </div>
+
+                <div className="inline-flex rounded-md border border-white/10 bg-[#0d1422] p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setContohId("M37")}
+                    className={`rounded px-2.5 py-1 font-mono font-semibold transition ${
+                      contohId === "M37"
+                        ? "bg-[#e4b472] text-[#0e1522]"
+                        : "text-[#8e9bb0] hover:text-[#f8f5ef]"
+                    }`}
+                  >
+                    M37 (3.22)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setContohId("M48")}
+                    className={`rounded px-2.5 py-1 font-mono font-semibold transition ${
+                      contohId === "M48"
+                        ? "bg-[#e4b472] text-[#0e1522]"
+                        : "text-[#8e9bb0] hover:text-[#f8f5ef]"
+                    }`}
+                  >
+                    M48 (3.99)
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <HeroComparisonCurve activeId={contohId} />
+              </div>
+
+              {/* Callout Kasus Nyata dari beasiswa_ukt.xlsx */}
+              <div className="mt-3 rounded-lg border border-white/10 bg-[#0d1523] p-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                  <span className="font-bold text-[#f8f5ef]">
+                    Kasus Dataset: {kasus.id} (IPK {kasus.ipk.toFixed(2)})
+                  </span>
+                  <span className="font-mono text-[11px] text-[#e4b472]">
+                    Penghasilan {kasus.penghasilan} jt/bln
+                  </span>
+                </div>
+                <div className="mt-2.5 space-y-1 text-[11.5px] leading-relaxed text-[#a8b3c7]">
+                  <div>
+                    <span className="text-[#e07a67]">• Batas Kaku (Cut-off &ge; 3,50):</span>{" "}
+                    <strong className="text-[#dce3ee]">{kasus.batasKaku}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[#5ec2a6]">• Fuzzy Sugeno Asli:</span>{" "}
+                    <strong className="text-[#e4b472]">{kasus.hasilFuzzy}</strong>
+                  </div>
+                  <div className="pt-0.5 text-[#8e9bb0]">• {kasus.keterangan}</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Mulai dari sini */}
+      {/* Section: Mengapa Menggunakan Logika Fuzzy? */}
+      <section id="tentang-fuzzy" className="scroll-mt-24 space-y-7">
+        <div>
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#f8f5ef]">
+            Mengapa Menggunakan Logika Fuzzy?
+          </h2>
+          <p className="mt-2 text-xs text-[#94a1b8] sm:text-sm">
+            Menghilangkan bias biner &lsquo;ya/tidak&rsquo; pada kondisi perbatasan.
+          </p>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <div className="rounded-xl border border-white/10 bg-[#121c2d] p-6">
+            <span className="inline-block rounded border border-[#e4b472]/30 bg-[#e4b472]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e4b472]">
+              Kasus Perbatasan
+            </span>
+            <h3 className="mt-3 text-base font-bold text-[#f8f5ef]">
+              Akomodasi Kasus Perbatasan
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
+              Kandidat seperti M37 (IPK 3,22) tidak otomatis gugur di ambang kaku 3,50 jika
+              penghasilan orang tua sangat rendah (1,7 jt/bulan).
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-[#121c2d] p-6">
+            <span className="inline-block rounded border border-[#e4b472]/30 bg-[#e4b472]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e4b472]">
+              Dua Variabel
+            </span>
+            <h3 className="mt-3 text-base font-bold text-[#f8f5ef]">
+              Keseimbangan Dua Kriteria
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
+              Menimbang secara proporsional antara prestasi akademik (IPK) dan kondisi ekonomi keluarga
+              (penghasilan orang tua per bulan).
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-[#121c2d] p-6">
+            <span className="inline-block rounded border border-[#e4b472]/30 bg-[#e4b472]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e4b472]">
+              Explainable
+            </span>
+            <h3 className="mt-3 text-base font-bold text-[#f8f5ef]">
+              Transparansi &amp; Auditabilitas
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
+              Setiap skor didasarkan pada 9 aturan eksplisit IF–THEN dan rata-rata terbobot
+              (Weighted Average) hingga 4 desimal.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Section: Tahapan Perhitungan Fuzzy Sugeno Orde-0 */}
+      <section
+        id="cara-kerja"
+        className="scroll-mt-24 space-y-7 rounded-2xl border border-white/10 bg-[#101829] px-6 py-10 sm:px-9"
+      >
+        <div>
+          <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#f8f5ef]">
+            Tahapan Perhitungan Fuzzy Sugeno Orde-0
+          </h2>
+          <p className="mt-2 text-xs text-[#94a1b8] sm:text-sm">
+            Alur manual tanpa library fuzzy eksternal dari data masukan hingga skor kelayakan akhir.
+          </p>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          <div className="rounded-xl border border-white/10 bg-[#141f33] p-6">
+            <span className="inline-block rounded bg-[#e4b472]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#e4b472]">
+              01
+            </span>
+            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">Fuzzifikasi</h3>
+            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
+              Konversi nilai tegas (IPK dan penghasilan orang tua) menjadi derajat keanggotaan pada
+              rentang [0, 1] untuk himpunan Rendah, Sedang, dan Tinggi.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-[#141f33] p-6">
+            <span className="inline-block rounded bg-[#e4b472]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#e4b472]">
+              02
+            </span>
+            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">Inferensi Aturan</h3>
+            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
+              Evaluasi 9 aturan implikasi IF–THEN menggunakan operator{" "}
+              <span className="font-mono text-[#dce3ee]">AND = min(&mu; IPK, &mu; Penghasilan)</span>{" "}
+              untuk menentukan kekuatan (&alpha;) tiap aturan aktif.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-[#141f33] p-6">
+            <span className="inline-block rounded bg-[#e4b472]/15 px-2.5 py-1 font-mono text-xs font-bold text-[#e4b472]">
+              03
+            </span>
+            <h3 className="mt-4 text-base font-bold text-[#f8f5ef]">Defuzzifikasi</h3>
+            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
+              Perhitungan rata-rata terbobot{" "}
+              <span className="font-mono text-[#dce3ee]">&Sigma;(&alpha;ᵢ &middot; zᵢ) / &Sigma;&alpha;ᵢ</span>{" "}
+              pada nilai singleton z (10–95) menghasilkan skor kelayakan akhir.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Shortcut ke Fitur Utama & Empat Langkah Seleksi */}
       <section className="space-y-8">
         <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#f8f5ef]">
           Mulai dari sini
@@ -82,7 +439,7 @@ export default function BerandaSection({
               Peringkat Terbaik
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Unggah data pendaftar, atur kuota, lalu lihat siapa yang lolos.
+              Lihat 10 kandidat terpilih dari 50 data atau unggah data sendiri, lengkap dengan aturan tie-breaker.
             </p>
           </button>
 
@@ -95,7 +452,7 @@ export default function BerandaSection({
               Hitung Satu Kandidat
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Masukkan IPK dan penghasilan untuk melihat skornya.
+              Masukkan IPK dan penghasilan untuk melihat trace fuzzifikasi, aturan aktif, dan skor akhir.
             </p>
           </button>
 
@@ -108,72 +465,9 @@ export default function BerandaSection({
               Desain Sistem
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Fungsi keanggotaan, aturan, dan nilai keluaran.
+              Periksa 3 grafik fungsi keanggotaan, matriks 9 rule, dan dasar statistik kuartil data.
             </p>
           </button>
-        </div>
-      </section>
-
-      {/* Cara skor dihitung */}
-      <section id="cara-kerja" className="scroll-mt-24 space-y-8 rounded-2xl bg-[#111929]/70 px-6 py-12 sm:px-10">
-        <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#f8f5ef]">
-          Cara skor dihitung
-        </h2>
-        <div className="grid gap-8 md:grid-cols-3">
-          <div className="border-t border-white/15 pt-5">
-            <span className="font-mono text-xs font-semibold text-[#e4b472]">01</span>
-            <h3 className="mt-2 text-base font-bold text-[#f8f5ef]">Fuzzifikasi</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              IPK dan penghasilan diubah menjadi derajat keanggotaan.
-            </p>
-          </div>
-          <div className="border-t border-white/15 pt-5">
-            <span className="font-mono text-xs font-semibold text-[#e4b472]">02</span>
-            <h3 className="mt-2 text-base font-bold text-[#f8f5ef]">Aturan</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Aturan yang cocok diaktifkan sesuai derajatnya.
-            </p>
-          </div>
-          <div className="border-t border-white/15 pt-5">
-            <span className="font-mono text-xs font-semibold text-[#e4b472]">03</span>
-            <h3 className="mt-2 text-base font-bold text-[#f8f5ef]">Defuzzifikasi</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Rata-rata terbobot menghasilkan skor akhir.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Empat langkah seleksi */}
-      <section className="space-y-8">
-        <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#f8f5ef]">
-          Empat langkah seleksi
-        </h2>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="border-t border-white/15 pt-5">
-            <span className="font-mono text-xs font-semibold text-[#e4b472]">1</span>
-            <h3 className="mt-2 text-base font-bold text-[#f8f5ef]">Unduh template</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">Excel atau CSV.</p>
-          </div>
-          <div className="border-t border-white/15 pt-5">
-            <span className="font-mono text-xs font-semibold text-[#e4b472]">2</span>
-            <h3 className="mt-2 text-base font-bold text-[#f8f5ef]">Isi data</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              ID, IPK, penghasilan (juta/bulan).
-            </p>
-          </div>
-          <div className="border-t border-white/15 pt-5">
-            <span className="font-mono text-xs font-semibold text-[#e4b472]">3</span>
-            <h3 className="mt-2 text-base font-bold text-[#f8f5ef]">Unggah</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">
-              Data diperiksa sebelum dihitung.
-            </p>
-          </div>
-          <div className="border-t border-white/15 pt-5">
-            <span className="font-mono text-xs font-semibold text-[#e4b472]">4</span>
-            <h3 className="mt-2 text-base font-bold text-[#f8f5ef]">Lihat peringkat</h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#94a1b8]">Unduh hasilnya.</p>
-          </div>
         </div>
       </section>
     </div>
