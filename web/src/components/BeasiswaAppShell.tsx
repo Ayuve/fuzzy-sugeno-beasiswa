@@ -38,7 +38,7 @@ export default function BeasiswaAppShell() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0b111c] text-[#f4f1ea]">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#0b111c] text-[#f4f1ea]">
       {/* Sticky Header matching updated design: /// ScholarRank + Beranda Tentang Fuzzy Cara Kerja Data Pendaftar Peringkat Desain Sistem + Mulai Seleksi */}
       <header className="border-b border-white/10 bg-[#0b111c]/95 backdrop-blur-md sm:sticky sm:top-0 sm:z-30">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
