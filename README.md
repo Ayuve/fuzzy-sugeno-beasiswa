@@ -1,6 +1,6 @@
-# Sistem Seleksi Beasiswa UKT Berbasis Fuzzy Logic (Sugeno Orde-0)
+# ScholarRank — Sistem Seleksi Beasiswa UKT Berbasis Fuzzy Logic (Sugeno Orde-0)
 
-> **Demo Web Interaktif (Streamlit):** https://fuzzy-sugeno-beasiswa-vpz4setdssxcaheer2utvq.streamlit.app/
+> **Demo Web Interaktif (Vercel):** https://scholarrank-fuzzy.vercel.app/
 
 ## Latar Belakang & Urgensi (Use Case)
 Dalam proses seleksi penerima beasiswa UKT dengan kuota terbatas (memilih **10 penerima terbaik dari 50 pendaftar**), keputusan sering kali sulit ditentukan secara adil jika hanya menggunakan aturan kaku (*crisp threshold*), misalnya *"IPK minimal 3,50 dan penghasilan maksimal 2 juta"*. Aturan hitam-putih seperti ini berisiko menggugurkan mahasiswa dengan penghasilan keluarga sangat rendah hanya karena selisih IPK tipis, atau sebaliknya meloloskan kandidat yang secara ekonomi sebenarnya lebih mampu.
@@ -50,8 +50,9 @@ Seluruh proses sistem inferensi fuzzy ditulis manual menggunakan Python (tanpa l
 ---
 
 ## Struktur Repository
+- `web/` — Antarmuka web interaktif (**ScholarRank**) berbasis **Next.js & TypeScript** dengan logika Sugeno Orde-0 manual, unggah/unduh `.xlsx` & `.csv`, kalkulator satu kandidat, serta 3 grafik fungsi keanggotaan.
 - `fuzzy_beasiswa.py` — Program utama (CLI) dengan 5 fungsi modular: `baca_data`, `fuzzification`, `inferensi`, `defuzzification`, dan `simpan_peringkat`.
-- `app.py` — Antarmuka web interaktif berbasis **Streamlit** (menampilkan 10 kandidat terbaik + unduh `peringkat.xlsx`, simulasi hitung satu kandidat, dan visualisasi desain sistem).
+- `app.py` — Antarmuka web alternatif berbasis **Streamlit**.
 - `beasiswa_ukt.xlsx` — Dataset input (50 pendaftar: `ID`, `IPK`, `Penghasilan orang tua`).
 - `peringkat.xlsx` — Hasil keluaran 10 kandidat terbaik.
 - `grafik_fungsi_keanggotaan.png` — Grafik fungsi keanggotaan input dan output singleton.
@@ -76,11 +77,15 @@ python fuzzy_beasiswa.py
 ```
 Program akan menampilkan 10 kandidat terbaik di terminal serta menyimpan hasil ke `peringkat.xlsx` dan grafik keanggotaan ke `grafik_fungsi_keanggotaan.png`.
 
-### 3. Menjalankan Antarmuka Web Streamlit
+### 3. Menjalankan Antarmuka Web (Next.js / ScholarRank)
 Dapat diakses langsung secara online melalui:
-https://fuzzy-sugeno-beasiswa-vpz4setdssxcaheer2utvq.streamlit.app/
+https://scholarrank-fuzzy.vercel.app/
 
 Atau jalankan secara lokal:
 ```bash
-streamlit run app.py
+cd web
+npm install
+npm run dev
 ```
+
+*(Versi alternatif berbasis Streamlit juga dapat dijalankan lokal melalui `streamlit run app.py`.)*
