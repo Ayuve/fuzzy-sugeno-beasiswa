@@ -4,10 +4,13 @@ import React, { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import {
   defuzzification,
+  formatSkor,
   fuzzification,
   inferensi,
+  klasifikasiKelayakan,
   PARAM_IPK,
   PARAM_PENGHASILAN,
+  RENTANG_KELAYAKAN,
   type KategoriFuzzy,
   type KandidatInput,
 } from "@/lib/fuzzySugeno";
@@ -47,6 +50,7 @@ export default function DataPendaftarSection({
   const fuzz = useMemo(() => fuzzification(ipk, inc), [ipk, inc]);
   const aturanAktif = useMemo(() => inferensi(fuzz), [fuzz]);
   const skorAkhir = useMemo(() => defuzzification(aturanAktif), [aturanAktif]);
+  const infoKelayakan = useMemo(() => klasifikasiKelayakan(skorAkhir), [skorAkhir]);
 
   const filteredPreview = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -379,7 +383,7 @@ export default function DataPendaftarSection({
                   {[
                     { label: "M46 (3.92 · Rp 2.4 jt)", ipk: 3.92, inc: 2.4 },
                     { label: "M12 (3.59 · Rp 2.3 jt)", ipk: 3.59, inc: 2.3 },
-                    { label: "M11 (Batas Top 10 · 77.8379)", ipk: 3.16, inc: 2.5 },
+                    { label: "M11 (Batas Top 10 · 77,8)", ipk: 3.16, inc: 2.5 },
                     { label: "M48 (3.99 · Rp 11.6 jt)", ipk: 3.99, inc: 11.6 },
                   ].map((p) => (
                     <button
@@ -404,25 +408,81 @@ export default function DataPendaftarSection({
                 <p className="font-mono text-[11px] uppercase tracking-wider text-[#94a1b8]">
                   Skor Kelayakan (Hasil Defuzzification)
                 </p>
-                <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
-                  <span className="font-serif text-5xl font-bold text-[#f8f5ef]">
-                    {skorAkhir.toFixed(4)}
-                  </span>
-                  <span
-                    className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                      skorAkhir >= 77.8379
-                        ? "border-[#e4b472]/50 bg-[#e4b472]/15 text-[#e4b472]"
-                        : "border-white/15 bg-white/5 text-[#94a1b8]"
-                    }`}
-                  >
-                    {skorAkhir >= 77.8379
-                      ? "● Masuk Rentang Top 10 (>= 77.8379)"
-                      : "○ Di Bawah Ambang Top 10 (< 77.8379)"}
-                  </span>
+                <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="font-serif text-5xl font-bold text-[#f8f5ef]">
+                      {formatSkor(skorAkhir)}
+                    </span>
+                    <span className="font-mono text-xs text-[#8e9bb0]">/ 95</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                        infoKelayakan.tone === "emerald"
+                          ? "border-[#5ec2a6]/50 bg-[#5ec2a6]/15 text-[#5ec2a6]"
+                          : infoKelayakan.tone === "gold"
+                            ? "border-[#e4b472]/50 bg-[#e4b472]/15 text-[#e4b472]"
+                            : infoKelayakan.tone === "amber"
+                              ? "border-[#e4b472]/35 bg-[#e4b472]/10 text-[#f0cfa0]"
+                              : "border-[#e07a67]/50 bg-[#e07a67]/15 text-[#f2b5aa]"
+                      }`}
+                    >
+                      {infoKelayakan.kategori} ({infoKelayakan.rentang})
+                    </span>
+                    <span
+                      className={`rounded-full border px-3 py-1 text-[11px] font-medium ${
+                        skorAkhir >= 77.8379
+                          ? "border-[#e4b472]/40 bg-[#e4b472]/10 text-[#e4b472]"
+                          : "border-white/15 bg-white/5 text-[#94a1b8]"
+                      }`}
+                    >
+                      {skorAkhir >= 77.8379
+                        ? "● Masuk Rentang Top 10 (≥ 77,8)"
+                        : "○ Di Bawah Batas Top 10 (< 77,8)"}
+                    </span>
+                  </div>
                 </div>
                 <p className="mt-3 text-xs text-[#94a1b8]">
                   Rule aktif: <strong className="font-mono text-[#f8f5ef]">{aturanAktif.length}</strong> aturan dari 9 rule base.
                 </p>
+
+                {/* Keterangan Interpretasi Skor Kelayakan */}
+                <div className="mt-4 rounded-lg border border-white/10 bg-[#0d1523] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#e4b472]">
+                      Keterangan Skor Kelayakan
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#f8f5ef]">
+                      {infoKelayakan.ringkasan}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#b4bfd1]">
+                    {infoKelayakan.penjelasan}
+                  </p>
+
+                  <div className="mt-3 border-t border-white/10 pt-2.5">
+                    <p className="mb-2 text-[10.5px] font-medium text-[#8e9bb0]">
+                      Acuan kategori skor (skala 10–95):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {RENTANG_KELAYAKAN.map((tier) => {
+                        const isActive = tier.kategori === infoKelayakan.kategori;
+                        return (
+                          <span
+                            key={tier.kategori}
+                            className={`rounded border px-2 py-0.5 text-[10.5px] transition ${
+                              isActive
+                                ? "border-[#e4b472] bg-[#e4b472]/20 font-semibold text-[#f8f5ef]"
+                                : "border-white/10 bg-[#121c2d] text-[#7f8ca3]"
+                            }`}
+                          >
+                            {tier.rentang}: {tier.kategori}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="rounded-xl border border-white/10 bg-[#0d1523] p-5 font-mono text-xs leading-relaxed text-[#cfd8e6]">
@@ -433,16 +493,16 @@ export default function DataPendaftarSection({
                   <>
                     <div className="break-words text-[#94a1b8]">
                       Skor = [
-                      {aturanAktif.map((a) => `(${a.alpha.toFixed(4)} * ${a.z})`).join(" + ")}] / [
-                      {aturanAktif.map((a) => a.alpha.toFixed(4)).join(" + ")}]
+                      {aturanAktif.map((a) => `(${a.alpha.toFixed(2)} * ${a.z})`).join(" + ")}] / [
+                      {aturanAktif.map((a) => a.alpha.toFixed(2)).join(" + ")}]
                     </div>
                     <div className="mt-1.5 text-[#f8f5ef]">
-                      Skor = {numPembilang.toFixed(4)} / {denPenyebut.toFixed(4)} ={" "}
-                      <strong className="text-[#e4b472]">{skorAkhir.toFixed(4)}</strong>
+                      Skor = {numPembilang.toFixed(2)} / {denPenyebut.toFixed(2)} ≈{" "}
+                      <strong className="text-[#e4b472]">{formatSkor(skorAkhir)}</strong>
                     </div>
                   </>
                 ) : (
-                  <div className="text-[#94a1b8]">Tidak ada rule aktif (penyebut = 0). Skor = 0.0000</div>
+                  <div className="text-[#94a1b8]">Tidak ada rule aktif (penyebut = 0). Skor = 0,0</div>
                 )}
               </div>
             </div>

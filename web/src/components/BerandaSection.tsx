@@ -24,7 +24,7 @@ const CONTOH_KASUS: Record<"M37" | "M48", ContohKasus> = {
     ipk: 3.22,
     penghasilan: 1.7,
     batasKaku: "Gugur (kurang 0,28 dari syarat IPK >= 3,50)",
-    hasilFuzzy: "Skor 80,0000 · Lolos Peringkat #8",
+    hasilFuzzy: "Skor 80,0 (Layak Tinggi) · Lolos Peringkat #8",
     keterangan:
       "IPK M37 memang tergolong sedang, tetapi penghasilan orang tuanya sangat rendah (Rp 1,7 juta/bulan), sehingga tetap diprioritaskan.",
   },
@@ -33,7 +33,7 @@ const CONTOH_KASUS: Record<"M37" | "M48", ContohKasus> = {
     ipk: 3.99,
     penghasilan: 11.6,
     batasKaku: "Lolos (IPK tertinggi di data pendaftar)",
-    hasilFuzzy: "Skor 46,9424 · Tidak Masuk Top 10",
+    hasilFuzzy: "Skor 46,9 (Dipertimbangkan) · Tidak Masuk Top 10",
     keterangan:
       "Meskipun IPK hampir sempurna, keluarganya tergolong mampu (Rp 11,6 juta/bulan), sehingga kuota diberikan kepada yang lebih membutuhkan.",
   },
@@ -365,7 +365,7 @@ export default function BerandaSection({
             </h3>
             <p className="mt-2 text-justify text-xs leading-relaxed text-[#94a1b8]">
               Setiap skor punya rincian hitungannya (dari 9 aturan penilaian yang jelas hingga rata-rata
-              terbobot 4 desimal), bukan angka tebakan yang muncul tiba-tiba.
+              terbobot) serta keterangan kategori kelayakannya, bukan angka tebakan yang muncul tiba-tiba.
             </p>
           </div>
         </div>
@@ -423,7 +423,7 @@ export default function BerandaSection({
             <p className="mt-2 text-justify text-xs leading-relaxed text-[#94a1b8]">
               Semua aturan yang cocok digabungkan dengan rata-rata terbobot (
               <span className="font-mono text-[#dce3ee]">&Sigma;(&alpha;ᵢ &middot; zᵢ) / &Sigma;&alpha;ᵢ</span>
-              ) menjadi satu skor akhir 4 desimal untuk menentukan peringkat.
+              ) menjadi satu skor akhir kelayakan yang ringkas dan mudah dibaca untuk menentukan peringkat.
             </p>
           </div>
         </div>

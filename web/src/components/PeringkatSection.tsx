@@ -2,7 +2,13 @@
 
 import React, { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
-import { JUMLAH_TERPILIH, urutkanKandidat, type KandidatInput } from "@/lib/fuzzySugeno";
+import {
+  formatSkor,
+  JUMLAH_TERPILIH,
+  klasifikasiKelayakan,
+  urutkanKandidat,
+  type KandidatInput,
+} from "@/lib/fuzzySugeno";
 
 interface Props {
   dataset: KandidatInput[];
@@ -191,6 +197,7 @@ export default function PeringkatSection({ dataset, datasetLabel }: Props) {
               <th className="px-4 py-3.5 font-semibold">IPK</th>
               <th className="px-4 py-3.5 font-semibold">Penghasilan (juta)</th>
               <th className="px-4 py-3.5 font-semibold">Skor</th>
+              <th className="px-4 py-3.5 font-semibold">Kategori</th>
               <th className="py-3.5 pl-4 font-semibold">Status</th>
             </tr>
           </thead>
@@ -198,6 +205,7 @@ export default function PeringkatSection({ dataset, datasetLabel }: Props) {
             {displayedRows.map((row) => {
               const isLolos = row.peringkatAsli <= validKuota;
               const isTied = (skorFreq.get(row.skor.toFixed(4)) ?? 0) > 1;
+              const info = klasifikasiKelayakan(row.skor);
               return (
                 <tr
                   key={`${row.peringkatAsli}-${row.id}`}
@@ -212,12 +220,15 @@ export default function PeringkatSection({ dataset, datasetLabel }: Props) {
                   <td className="px-4 py-3.5 font-mono">{row.ipk.toFixed(2)}</td>
                   <td className="px-4 py-3.5 font-mono">{row.penghasilan}</td>
                   <td className="px-4 py-3.5 font-mono font-semibold">
-                    {row.skor.toFixed(4)}
+                    {formatSkor(row.skor)}
                     {isTied && isLolos && (
                       <span className="ml-2 rounded border border-[#e4b472]/35 bg-[#e4b472]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#e4b472]">
                         Tie-breaker
                       </span>
                     )}
+                  </td>
+                  <td className="px-4 py-3.5 text-xs font-medium text-[#cfd8e6]">
+                    {info.kategori}
                   </td>
                   <td className="py-3.5 pl-4 font-medium">
                     {isLolos ? (
@@ -247,7 +258,7 @@ export default function PeringkatSection({ dataset, datasetLabel }: Props) {
               <span className="font-mono">6,55</span> juta) dengan IPK kategori <em>Tinggi</em> atau{" "}
               <em>Sedang</em>. Kandidat dengan IPK sangat tinggi tetapi berpenghasilan tinggi seperti{" "}
               <span className="font-mono text-[#f8f5ef]">M48</span> (IPK <span className="font-mono">3,99</span>,
-              penghasilan <span className="font-mono">11,6</span> juta, skor <span className="font-mono">46,9424</span>)
+              penghasilan <span className="font-mono">11,6</span> juta, skor <span className="font-mono">46,9</span>)
               tersaring keluar karena tergolong mampu secara ekonomi.
             </p>
           </div>
@@ -256,12 +267,12 @@ export default function PeringkatSection({ dataset, datasetLabel }: Props) {
             <p>
               Empat kandidat pada peringkat 1–4 (
               <span className="font-mono text-[#f8f5ef]">M42, M49, M24, M41</span>) memperoleh skor
-              identik <span className="font-mono text-[#e4b472]">95,0000</span>, lalu diurutkan
+              identik <span className="font-mono text-[#e4b472]">95,0</span>, lalu diurutkan
               berdasarkan penghasilan orang tua terkecil (
               <span className="font-mono">1,4 &lt; 1,5 &lt; 1,7 &lt; 2,0</span>). Hal yang sama berlaku pada{" "}
               <span className="font-mono text-[#f8f5ef]">M37</span> dan{" "}
               <span className="font-mono text-[#f8f5ef]">M18</span> di peringkat 8–9 dengan skor{" "}
-              <span className="font-mono text-[#e4b472]">80,0000</span> (
+              <span className="font-mono text-[#e4b472]">80,0</span> (
               <span className="font-mono">1,7 &lt; 2,2</span>).
             </p>
           </div>

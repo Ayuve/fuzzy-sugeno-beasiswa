@@ -143,6 +143,110 @@ export function hitungSkor(ipk: number, penghasilan: number): number {
   return defuzzification(inferensi(fuzzification(ipk, penghasilan)));
 }
 
+export interface InfoKelayakan {
+  kategori: string;
+  rentang: string;
+  ringkasan: string;
+  penjelasan: string;
+  minSkor: number;
+  maxSkor: number;
+  tone: "emerald" | "gold" | "amber" | "coral";
+}
+
+export const RENTANG_KELAYAKAN: ReadonlyArray<InfoKelayakan> = [
+  {
+    kategori: "Sangat Layak",
+    rentang: "87,5 – 95,0",
+    minSkor: 87.5,
+    maxSkor: 100,
+    tone: "emerald",
+    ringkasan: "Prioritas utama penerima beasiswa UKT.",
+    penjelasan:
+      "Kombinasi IPK tinggi dan penghasilan orang tua rendah membuat kandidat sangat memenuhi syarat dan menjadi prioritas teratas penerima beasiswa.",
+  },
+  {
+    kategori: "Layak Tinggi",
+    rentang: "77,5 – 87,4",
+    minSkor: 77.5,
+    maxSkor: 87.4999,
+    tone: "gold",
+    ringkasan: "Layak diprioritaskan pada kelompok penerima teratas.",
+    penjelasan:
+      "Kandidat memiliki keseimbangan akademik dan kebutuhan ekonomi yang kuat (berada di rentang ambang Top 10 dataset contoh sebesar 77,8 ke atas).",
+  },
+  {
+    kategori: "Layak",
+    rentang: "65,0 – 77,4",
+    minSkor: 65.0,
+    maxSkor: 77.4999,
+    tone: "gold",
+    ringkasan: "Memenuhi kriteria kelayakan, bersaing sesuai kuota.",
+    penjelasan:
+      "Kandidat sudah tergolong Layak secara kriteria (mendekati nilai output aturan Layak = 75), namun peluang lolos bergantung pada batas kuota penerima.",
+  },
+  {
+    kategori: "Cukup",
+    rentang: "52,5 – 64,9",
+    minSkor: 52.5,
+    maxSkor: 64.9999,
+    tone: "amber",
+    ringkasan: "Kelayakan menengah (cadangan).",
+    penjelasan:
+      "Kondisi akademik dan penghasilan berada di kategori menengah (mendekati aturan Cukup = 55), sehingga hanya dipertimbangkan bila kuota masih tersisa.",
+  },
+  {
+    kategori: "Dipertimbangkan",
+    rentang: "35,0 – 52,4",
+    minSkor: 35.0,
+    maxSkor: 52.4999,
+    tone: "amber",
+    ringkasan: "Belum menjadi prioritas penerima beasiswa.",
+    penjelasan:
+      "Salah satu kriteria kuat namun tertahan kriteria lain (misalnya IPK tinggi tetapi keluarga tergolong mampu), sehingga skor berada di rentang pertimbangan (45–50).",
+  },
+  {
+    kategori: "Tidak Layak",
+    rentang: "17,5 – 34,9",
+    minSkor: 17.5,
+    maxSkor: 34.9999,
+    tone: "coral",
+    ringkasan: "Tidak direkomendasikan menerima beasiswa UKT.",
+    penjelasan:
+      "Skor pada rentang ini (sekitar singleton 25) menunjukkan kondisi ekonomi tergolong mampu atau prestasi akademik belum mencukupi untuk prioritas bantuan.",
+  },
+  {
+    kategori: "Sangat Tidak Layak",
+    rentang: "10,0 – 17,4",
+    minSkor: 0.0001,
+    maxSkor: 17.4999,
+    tone: "coral",
+    ringkasan: "Jauh di bawah kriteria kelayakan penerima beasiswa.",
+    penjelasan:
+      "Skor mendekati batas minimum (10) karena IPK berada di kategori rendah dan penghasilan orang tua tergolong tinggi.",
+  },
+];
+
+/** Memformat skor kelayakan menjadi 1 angka di belakang koma (contoh: 76,7). */
+export function formatSkor(skor: number): string {
+  return skor.toFixed(1).replace(".", ",");
+}
+
+/** Menentukan kategori & penjelasan kelayakan berdasarkan nilai singleton Sugeno (10–95). */
+export function klasifikasiKelayakan(skor: number): InfoKelayakan {
+  for (const tier of RENTANG_KELAYAKAN) {
+    if (skor >= tier.minSkor) return tier;
+  }
+  return {
+    kategori: "Tidak Terklasifikasi",
+    rentang: "0,0",
+    minSkor: 0,
+    maxSkor: 0,
+    tone: "coral",
+    ringkasan: "Tidak ada aturan fuzzy yang aktif.",
+    penjelasan: "Nilai masukan berada di luar rentang aturan yang aktif sehingga skor bernilai 0,0.",
+  };
+}
+
 /**
  * Menghitung skor seluruh kandidat lalu mengurutkannya.
  * Tie-breaker: skor terbesar -> penghasilan orang tua lebih kecil -> IPK lebih tinggi.
