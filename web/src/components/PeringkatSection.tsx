@@ -192,13 +192,13 @@ export default function PeringkatSection({ dataset, datasetLabel }: Props) {
         <table className="w-full text-left text-xs sm:text-[13px]">
           <thead>
             <tr className="border-b border-white/15 text-[#e4b472]">
-              <th className="py-3.5 pr-4 font-semibold">Peringkat</th>
-              <th className="px-4 py-3.5 font-semibold">ID</th>
-              <th className="px-4 py-3.5 font-semibold">IPK</th>
-              <th className="px-4 py-3.5 font-semibold">Penghasilan (juta)</th>
-              <th className="px-4 py-3.5 font-semibold">Skor</th>
-              <th className="px-4 py-3.5 font-semibold">Kategori</th>
-              <th className="py-3.5 pl-4 font-semibold">Status</th>
+              <th className="py-3 pr-2.5 font-semibold whitespace-nowrap">Peringkat</th>
+              <th className="px-2.5 py-3 font-semibold whitespace-nowrap">ID</th>
+              <th className="px-2.5 py-3 font-semibold whitespace-nowrap">IPK</th>
+              <th className="px-2.5 py-3 font-semibold whitespace-nowrap">Penghasilan (jt)</th>
+              <th className="px-2.5 py-3 font-semibold whitespace-nowrap">Skor</th>
+              <th className="px-2.5 py-3 font-semibold whitespace-nowrap">Kategori</th>
+              <th className="py-3 pl-2.5 font-semibold whitespace-nowrap">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/10">
@@ -211,26 +211,26 @@ export default function PeringkatSection({ dataset, datasetLabel }: Props) {
                   key={`${row.peringkatAsli}-${row.id}`}
                   className={isLolos ? "hover:bg-white/[0.02]" : "text-[#8a96aa] hover:bg-white/[0.015]"}
                 >
-                  <td className="py-3.5 pr-4 font-mono font-semibold text-[#f8f5ef]">
+                  <td className="py-3 pr-2.5 font-mono font-semibold text-[#f8f5ef] whitespace-nowrap">
                     {row.peringkatAsli}
                   </td>
-                  <td className="px-4 py-3.5 font-mono font-semibold text-[#f8f5ef]">
+                  <td className="px-2.5 py-3 font-mono font-semibold text-[#f8f5ef] whitespace-nowrap">
                     {row.id}
                   </td>
-                  <td className="px-4 py-3.5 font-mono">{row.ipk.toFixed(2)}</td>
-                  <td className="px-4 py-3.5 font-mono">{row.penghasilan}</td>
-                  <td className="px-4 py-3.5 font-mono font-semibold">
+                  <td className="px-2.5 py-3 font-mono whitespace-nowrap">{row.ipk.toFixed(2)}</td>
+                  <td className="px-2.5 py-3 font-mono whitespace-nowrap">{row.penghasilan}</td>
+                  <td className="px-2.5 py-3 font-mono font-semibold whitespace-nowrap">
                     {formatSkor(row.skor)}
                     {isTied && isLolos && (
-                      <span className="ml-2 rounded border border-[#e4b472]/35 bg-[#e4b472]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#e4b472]">
+                      <span className="ml-2 inline-block rounded border border-[#e4b472]/35 bg-[#e4b472]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#e4b472] whitespace-nowrap">
                         Tie-breaker
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3.5 text-xs font-medium text-[#cfd8e6]">
+                  <td className="px-2.5 py-3 text-xs font-medium text-[#cfd8e6] whitespace-nowrap">
                     {info.kategori}
                   </td>
-                  <td className="py-3.5 pl-4 font-medium">
+                  <td className="py-3 pl-2.5 font-medium whitespace-nowrap">
                     {isLolos ? (
                       <span className="text-[#e4b472]">● Lolos</span>
                     ) : (
